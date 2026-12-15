@@ -1,5 +1,7 @@
 # ParkFlow Frontend (Day 1)
 
+https://app.netlify.com/projects/jcee-nsengiyumva-parkflow-day1/overview?preview=6b2138e3cffebd8adabf8680
+
 React + Vite implementation of the approved ParkFlow Figma design: a mobile-first attendant app that expands to a manager/owner desktop workspace. All data is mock data held in React state. No Node.js backend or MySQL is used.
 
 ## Run
