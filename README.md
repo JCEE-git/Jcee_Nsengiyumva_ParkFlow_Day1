@@ -73,4 +73,12 @@ See `docs/EVIDENCE.md` and the `docs/Screenshots/integration-*.png` files:
 
 ## Deploy
 
-Push to GitHub, import the repo in Vercel or Netlify (build `npm run build`, output `dist`), and set `VITE_API_URL` to the deployed backend URL. Add the frontend URL to the backend `CORS_ORIGINS`.
+Live site (Netlify): https://jcee-nsengiyumva-parkflow-day1.netlify.app
+
+Backend (Render): https://parkflow-backend-tfe2.onrender.com/api
+
+Health check: https://parkflow-backend-tfe2.onrender.com/api/health
+
+Netlify builds the `main` branch with `netlify.toml` (build `npm run build`, output `dist`, single-page redirect). `VITE_API_URL` comes from `.env.production` in the repo root, set to `https://parkflow-backend-tfe2.onrender.com/api`. Add new frontend URLs to the backend `CORS_ORIGINS`.
+
+Note: the Render free service sleeps after about 15 minutes without traffic, so the first request may take 30 to 60 seconds.
