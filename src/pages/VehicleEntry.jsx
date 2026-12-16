@@ -6,12 +6,13 @@ import { TYPE_ICON, VEHICLE_TYPES } from '../components/Icons.jsx';
 import { validateEntry, formatPlate, fmtTime, fmtDateTime } from '../utils/logic.js';
 
 export default function VehicleEntry() {
-  const { slots, sessions, entrySlot, registerVehicle, nav, notify } = useApp();
+  const { slots, sessions, entrySlot, registerVehicle, nav, notify, lot } = useApp();
   const available = slots.filter((s) => s.status === 'available');
   const [f, setF] = useState(() => ({ plate: '', type: 'Car', phone: '', slot: available.find((s) => s.id === entrySlot)?.id || available[0]?.id || '' }));
   const [photo, setPhoto] = useState(null);
   const [errs, setErrs] = useState({});
   const [ticket, setTicket] = useState(null);
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef();
 
   const pick = (e) => {
@@ -20,16 +21,23 @@ export default function VehicleEntry() {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setErrs((x) => ({ ...x, photo: 'Choose an image file (JPG or PNG).' })); return; }
     if (photo) URL.revokeObjectURL(photo.url);
-    setPhoto({ url: URL.createObjectURL(file), at: Date.now() });
+    setPhoto({ url: URL.createObjectURL(file), at: Date.now(), file });
     setErrs((x) => ({ ...x, photo: undefined }));
   };
   const removePhoto = () => { if (photo) URL.revokeObjectURL(photo.url); setPhoto(null); };
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const v = validateEntry(f, sessions, slots);
     setErrs(v);
     if (Object.keys(v).length) return;
-    setTicket(registerVehicle({ ...f, plate: formatPlate(f.plate), photo: photo?.url || null }));
+    setBusy(true);
+    try {
+      setTicket(await registerVehicle({ ...f, plate: formatPlate(f.plate), photo: photo?.file || null }));
+    } catch (err) {
+      setErrs({ form: err.message });
+    } finally {
+      setBusy(false);
+    }
   };
 
   if (ticket) {
@@ -60,6 +68,7 @@ export default function VehicleEntry() {
     <>
       <PageHead eyebrow="New parking session" title="Vehicle entry" onBack={() => nav('slots')} />
       <form className="content" onSubmit={submit} noValidate>
+        {errs.form && <div className="alert err" role="alert">{errs.form}</div>}
         <div className="card">
           <h2>Vehicle details</h2>
           <label htmlFor="plate">Plate number *</label>
@@ -80,7 +89,7 @@ export default function VehicleEntry() {
           <label htmlFor="slot" style={{ marginTop: 0 }}>Parking slot *</label>
           <select id="slot" className={`input${errs.slot ? ' bad' : ''}`} value={f.slot} onChange={set('slot')}>
             {!available.length && <option value="">No available slots</option>}
-            {available.map((s) => <option key={s.id} value={s.id}>{s.id} · Kigali Heights, Level B1</option>)}
+            {available.map((s) => <option key={s.id} value={s.id}>{s.id} · {lot}</option>)}
           </select>
           {errs.slot && <p className="field-err">{errs.slot}</p>}
         </div>
@@ -93,7 +102,7 @@ export default function VehicleEntry() {
         </div>
         <div className="sticky">
           {!photo && <button type="button" className="btn" onClick={() => fileRef.current.click()}><Camera size={20} />Capture or choose photo</button>}
-          <button className="btn primary" type="submit">Register Vehicle</button>
+          <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Registering…' : 'Register Vehicle'}</button>
           <button type="button" className="btn" onClick={() => nav('slots')}>Cancel</button>
         </div>
       </form>

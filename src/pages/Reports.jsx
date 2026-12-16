@@ -2,11 +2,10 @@ import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import PageHead from '../components/PageHead.jsx';
-import { LOTS } from '../data/mock.js';
 import { filterRecords, slotStats, toCsv, fmtDateTime } from '../utils/logic.js';
 
 export default function Reports() {
-  const { sessions, history, slots, nav } = useApp();
+  const { sessions, history, slots, nav, lots } = useApp();
   const [f, setF] = useState({ from: '', to: '', lot: '', query: '' });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const rows = useMemo(() => filterRecords([...sessions, ...history].sort((a, b) => b.entry - a.entry), f), [sessions, history, f]);
@@ -24,7 +23,7 @@ export default function Reports() {
         <div className="card filters">
           <div><label htmlFor="from">From</label><input id="from" className="input" type="date" value={f.from} onChange={set('from')} /></div>
           <div><label htmlFor="to">To</label><input id="to" className="input" type="date" value={f.to} onChange={set('to')} /></div>
-          <div className="wide"><label htmlFor="lot">Parking lot</label><select id="lot" className="input" value={f.lot} onChange={set('lot')}><option value="">All parking lots</option>{LOTS.map((l) => <option key={l}>{l}</option>)}</select></div>
+          <div className="wide"><label htmlFor="lot">Parking lot</label><select id="lot" className="input" value={f.lot} onChange={set('lot')}><option value="">All parking lots</option>{lots.map((l) => <option key={l}>{l}</option>)}</select></div>
           <div className="wide"><label htmlFor="rq">Search</label><input id="rq" className="input" type="search" placeholder="Plate or ticket" value={f.query} onChange={set('query')} /></div>
         </div>
         <div className="stats" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', marginTop: 0 }}>

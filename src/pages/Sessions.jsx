@@ -6,9 +6,14 @@ import { TYPE_ICON } from '../components/Icons.jsx';
 import { matchSession, duration, fmtTime } from '../utils/logic.js';
 
 export default function Sessions() {
-  const { sessions, now, toast, nav, exitSession } = useApp();
+  const { sessions, now, toast, nav, exitSession, notify } = useApp();
   const [q, setQ] = useState('');
+  const [busy, setBusy] = useState(null);
   const list = sessions.filter((s) => matchSession(s, q));
+  const exit = async (id) => {
+    setBusy(id);
+    try { await exitSession(id); } catch (err) { notify(err.message); } finally { setBusy(null); }
+  };
   return (
     <>
       <PageHead eyebrow="Currently parked" title="Active sessions" onBack={() => nav('home')} />
@@ -32,7 +37,7 @@ export default function Sessions() {
                     <b className="plate">{s.plate}</b>
                     <small>{s.type} · Slot {s.slot}</small><br />
                     <small><Clock size={13} /> Entry {fmtTime(s.entry)} · <span className="status">Active</span></small>
-                    <div><button className="mini" onClick={() => exitSession(s.id)}>Record exit</button></div>
+                    <div><button className="mini" disabled={busy === s.id} onClick={() => exit(s.id)}>{busy === s.id ? 'Recording…' : 'Record exit'}</button></div>
                   </div>
                 </article>
               );

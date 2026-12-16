@@ -12,7 +12,7 @@ const META = {
 };
 
 export default function Shell({ page, children }) {
-  const { user, nav } = useApp();
+  const { user, nav, facility } = useApp();
   const items = NAV[user.role];
   const active = page === 'entry' ? 'slots' : page;
   useEffect(() => { document.title = `ParkFlow · ${page === 'entry' ? 'Vehicle entry' : META[page].desk}`; }, [page]);
@@ -20,7 +20,7 @@ export default function Shell({ page, children }) {
     <div className="app">
       <aside className="side">
         <div className="brand"><span className="logo">P</span>ParkFlow</div>
-        <div className="lotchip"><b>Kigali Heights</b><small>{user.role} workspace</small></div>
+        <div className="lotchip"><b>{facility?.name || 'ParkFlow'}</b><small>{user.role} workspace</small></div>
         <nav aria-label="Main">
           {items.map((k) => {
             const { desk, Icon } = META[k];

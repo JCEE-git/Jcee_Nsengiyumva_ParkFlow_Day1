@@ -41,3 +41,22 @@ dist/assets/index-D-R_dStY.js   258.51 kB │ gzip: 80.30 kB
 
 ✓ built in 273ms
 ```
+
+## Backend integration (Day 2)
+
+Run against the ParkFlow backend on `http://localhost:5000/api` (see `../backend`).
+
+### Flow tested in the browser
+
+1. Login as `jcee@parkflow.rw` / `DemoPass24!` -> `POST /auth/login` returns token and user; dashboard loads live data: 16 total, 07 available, 08 occupied.
+2. Vehicle entry for `RAA 100 A` in slot A02 -> `POST /sessions` returns ticket `PF-1050`; slot A02 becomes OCCUPIED.
+3. Active sessions list shows `PF-1050` (9 currently parked).
+4. Record exit -> `POST /sessions/:id/checkout` then `POST /sessions/:id/payments` (simulated Mobile Money). Session `PF-1050` is COMPLETED, slot A02 is AVAILABLE, active sessions drop to 8.
+5. Backend audit log shows `VEHICLE_ENTRY`, `CHECKOUT`, `PAYMENT_SUCCESS` for user Jcee.
+
+### Screenshots
+
+* `Screenshots/integration-dashboard.png` - dashboard with live backend data
+* `Screenshots/integration-entry-ticket.png` - entry ticket PF-1050 from the backend
+* `Screenshots/integration-sessions.png` - active sessions from the backend
+* `Screenshots/integration-exit-payment.png` - after exit: PF-1050 completed, 8 active sessions left

@@ -7,7 +7,7 @@ import { TYPE_ICON } from '../components/Icons.jsx';
 const STATUS = [['all', 'All slots', null], ['available', 'Available', '#1f9d6b'], ['occupied', 'Occupied', 'var(--red)']];
 
 export default function Slots() {
-  const { slots, entrySlot, setEntrySlot, nav, user } = useApp();
+  const { slots, entrySlot, setEntrySlot, nav, user, facility } = useApp();
   const [type, setType] = useState('All');
   const [status, setStatus] = useState('all');
   const shown = slots.filter((s) => (type === 'All' || s.kind === type) && (status === 'all' || s.status === status));
@@ -17,7 +17,7 @@ export default function Slots() {
     <>
       <PageHead eyebrow="Live parking map" title="Parking slots" onBack={() => nav('home')} />
       <div className="content">
-        <div className="card row"><div className="row" style={{ justifyContent: 'flex-start' }}><MapPin color="var(--blue)" /><div><b>Kigali Heights</b><p className="muted">Level B1 · {slots.length} marked bays</p></div></div><span className="pill new">● Live</span></div>
+        <div className="card row"><div className="row" style={{ justifyContent: 'flex-start' }}><MapPin color="var(--blue)" /><div><b>{facility?.name || 'Parking lot'}</b><p className="muted">{facility?.level || ''} · {slots.length} marked bays</p></div></div><span className="pill new">● Live</span></div>
         <div className="chips" role="group" aria-label="Filter by vehicle type">
           {['All', 'Car', 'Motorbike', 'Truck'].map((t) => {
             const I = TYPE_ICON[t];

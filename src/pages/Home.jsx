@@ -1,6 +1,5 @@
 import { MapPin, ChevronDown, LogIn, LogOut } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { LOT } from '../data/mock.js';
 import { slotStats, fmtTime, duration, dateLabel } from '../utils/logic.js';
 import { TYPE_ICON } from '../components/Icons.jsx';
 
@@ -9,7 +8,7 @@ const Stat = ({ label, value, tone = '', note }) => (
 );
 
 export default function Home() {
-  const { user, slots, sessions, activity, nav, now } = useApp();
+  const { user, slots, sessions, activity, nav, now, lot } = useApp();
   const s = slotStats(slots);
   const a = (s.occupied / s.total) * 100;
   const b = a + (s.reserved / s.total) * 100;
@@ -19,7 +18,7 @@ export default function Home() {
       <header className="hero">
         <p className="eyebrow light">{dateLabel(now)}</p>
         <h1>Hello, {user.name}</h1>
-        <button className="lotpick" type="button"><MapPin size={18} />{LOT}<ChevronDown size={18} /></button>
+        <button className="lotpick" type="button"><MapPin size={18} />{lot}<ChevronDown size={18} /></button>
       </header>
       <div className="content">
         <section>
